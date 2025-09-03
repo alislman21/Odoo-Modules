@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="meeting_room_management.Counter">
+        <div>
+            <button
+                class="btn"
+                style="background-color: white; color: black; border: 1px solid #ccc;"
+                t-on-click="increment">
+                Counter: <t t-esc="state.value" />
+            </button>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="menu_auction" model="website.menu">
+        <field name="name">Auction</field>
+        <field name="url">/auctions</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="website_id" ref="website.default_website"/>
+        <field name="sequence" type="int">60</field>
+        <field name="is_visible" eval="True"/>
+    </record>
+</odoo>

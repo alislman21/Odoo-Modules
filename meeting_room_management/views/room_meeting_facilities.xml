@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+    <data>
+        <record id="view_meeting_room_facilities_list" model="ir.ui.view">
+            <field name="name">meeting.room.facilities.list</field>
+            <field name="model">meeting.room.facilities</field>
+            <field name="type">list</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="name" />
+                    <field name="description" />
+                </list>
+            </field>
+        </record>
+
+        <record id="view_meeting_room_facilities_form" model="ir.ui.view">
+            <field name="name">meeting.room.facilities.form</field>
+            <field name="model">meeting.room.facilities</field>
+            <field name="type">form</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group>
+                            <field name="name" />
+                            <field name="description" />
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Action -->
+        <record id="action_meeting_room_facilities" model="ir.actions.act_window">
+            <field name="name">Meeting Room Facilities</field>
+            <field name="res_model">meeting.room.facilities</field>
+            <field name="view_mode">list,form</field>
+            <field name="view_id" ref="view_meeting_room_facilities_list"/>
+        </record>
+    </data>
+</odoo>

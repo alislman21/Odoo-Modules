@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Wizard form -->
+     <record id="bid_wizard" model="ir.ui.view">
+       <field name="name">Bid Wizard</field>
+       <field name="model">bid.wizard</field>
+       <field name="arch" type="xml">
+          <form string="Bid">
+                <group>
+                    <field name="bid_amount"/>
+                    <field name="auction_item_id"/>
+                </group>
+                <footer>
+                    <button name="action_place_bid"
+                            string="Place Bid"
+                            type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+       </field>
+   </record>
+</odoo>

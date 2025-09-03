@@ -1,0 +1,595 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="request_detail_edit_page" name="Request Detail">
+        <t t-call="website.layout">
+            <div class="oe_structure oe_empty bg-light min-vh-100">
+                <div class="container py-4">
+                    <!-- Breadcrumb -->
+                    <div class="row justify-content-center">
+                        <div class="col-lg-8">
+                            <!-- Page Header -->
+                            <div class="card shadow-sm border-0 mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <div class="row align-items-center">
+                                        <div class="col">
+                                            <h4 class="mb-0">
+                                                <i class="fa fa-file-alt me-2"></i>Request Details
+                                            </h4>
+                                        </div>
+                                        <div class="col-auto">
+                                            <t t-if="auction_request.req_status == 'waiting'">
+                                                <span class="badge bg-light text-dark px-3 py-2">
+                                                    <i class="fa fa-clock me-1"></i>Waiting for Approval
+                                                </span>
+                                            </t>
+                                            <t t-elif="auction_request.req_status == 'approved'">
+                                                <span class="badge bg-success px-3 py-2">
+                                                    <i class="fa fa-check me-1"></i>Approved
+                                                </span>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="badge bg-danger px-3 py-2">
+                                                    <i class="fa fa-times me-1"></i>Rejected
+                                                </span>
+                                            </t>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row align-items-center">
+                                        <div class="col">
+                                            <p class="text-muted mb-0">Submitted on <t t-esc="auction_request.create_date"/></p>
+                                        </div>
+                                        <div class="col-auto">
+                                            <t t-if="request.env.user.has_group('auction_system.auction_system_user') and auction_request.request_maker.id == request.env.user.id">
+                                                 <t t-if="auction_request.req_status == 'waiting'">
+                                                    <button  type="button" class="btn btn-outline-primary btn-sm" id="editToggleBtn" onclick="toggleEditMode()">
+                                                        <i class="fa fa-edit me-1"></i>Edit Request
+                                                    </button>
+                                                </t>
+                                                
+                                            </t>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Main Content -->
+                            <div class="card shadow-sm border-0">
+                                <div class="card-body p-4">
+                                    <form method="post" t-att-action="'/auction/request/update/' + str(auction_request.id)" enctype="multipart/form-data" id="requestForm"> 
+
+                                        <!-- Basic Information Section -->
+                                        <div class="row mb-4">
+                                            <div class="col-12">
+                                                <h5 class="text-dark fw-bold mb-3 border-bottom pb-2">
+                                                    <i class="fa fa-info-circle me-2 text-primary"></i>Basic Information
+                                                </h5>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-3 mb-4">
+                                            <div class="col-md-8">
+                                                <label for="request_name" class="form-label text-dark fw-semibold">
+                                                    <i class="fa fa-tag me-1 text-primary"></i>Item Name
+                                                </label>
+                                                <div class="view-mode">
+                                                    <div class="form-control-plaintext fs-5 fw-bold text-dark">
+                                                        <t t-esc="auction_request.name or 'No name provided'"/>
+                                                    </div>
+                                                </div>
+                                                <div class="edit-mode d-none">
+                                                    <input type="text" 
+                                                           class="form-control form-control-lg" 
+                                                           name="name"
+                                                           id="request_name" 
+                                                           t-att-value="auction_request.name or ''"
+                                                           placeholder="Enter item name"
+                                                           required="required"/>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="request_category" class="form-label text-dark fw-semibold">
+                                                    <i class="fa fa-list me-1 text-primary"></i>Category
+                                                </label>
+                                                <div class="view-mode">
+                                                    <div class="form-control-plaintext">
+                                                        <span class="badge bg-light text-dark px-3 py-2">
+                                                            <t t-if="auction_request.categories == 'art'">Art &amp; Collectibles</t>
+                                                            <t t-elif="auction_request.categories == 'furniture'">Furniture</t>
+                                                            <t t-elif="auction_request.categories == 'electronics'">Electronics</t>
+                                                            <t t-else="">No category selected</t>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div class="edit-mode d-none">
+                                                    <select class="form-select form-select-lg" name="categories" id="request_category" required="required">
+                                                        <option value="">Select Category</option>
+                                                        <option value="art" t-att-selected="'selected' if auction_request.categories == 'art' else None">Art &amp; Collectibles</option>
+                                                        <option value="furniture" t-att-selected="'selected' if auction_request.categories == 'furniture' else None">Furniture</option>
+                                                        <option value="electronics" t-att-selected="'selected' if auction_request.categories == 'electronics' else None">Electronics</option>        
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-4">
+                                            <label for="request_description" class="form-label text-dark fw-semibold">
+                                                <i class="fa fa-align-left me-1 text-primary"></i>Description
+                                            </label>
+                                            <div class="view-mode">
+                                                <div class="form-control-plaintext">
+                                                    <p class="text-dark mb-0" style="white-space: pre-line;">
+                                                        <t t-esc="auction_request.description or 'No description provided'"/>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div class="edit-mode d-none">
+                                                <textarea class="form-control" 
+                                                          name="description"
+                                                          id="request_description" 
+                                                          rows="4" 
+                                                          placeholder="Provide detailed information about the item..."
+                                                          required="required"><t t-esc="auction_request.description or ''"/></textarea>
+                                            </div>
+                                        </div>
+
+                                        <!-- Pricing & Schedule Section -->
+                                        <div class="row mb-4">
+                                            <div class="col-12">
+                                                <h5 class="text-dark fw-bold mb-3 border-bottom pb-2">
+                                                    <i class="fa fa-dollar-sign me-2 text-primary"></i>Pricing &amp; Schedule
+                                                </h5>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-3 mb-4">
+                                            <div class="col-md-4">
+                                                <label for="starting_price" class="form-label text-dark fw-semibold">
+                                                    <i class="fa fa-money-bill me-1 text-success"></i>Starting Bid
+                                                </label>
+                                                <div class="view-mode">
+                                                    <div class="form-control-plaintext">
+                                                        <h4 class="text-primary fw-bold mb-0">
+                                                            $<t t-esc="auction_request.starting_price or '0.00'"/>
+                                                        </h4>
+                                                    </div>
+                                                </div>
+                                                <div class="edit-mode d-none">
+                                                    <div class="input-group input-group-lg">
+                                                        <span class="input-group-text bg-light">$</span>
+                                                        <input type="number" 
+                                                               class="form-control" 
+                                                               name="starting_price"
+                                                               id="starting_price" 
+                                                               t-att-value="auction_request.starting_price or ''"
+                                                               min="0" 
+                                                               step="0.01"
+                                                               required="required"/>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="req_auction_start" class="form-label text-dark fw-semibold">
+                                                    <i class="fa fa-calendar-plus me-1 text-info"></i>Start Date
+                                                </label>
+                                                <div class="view-mode">
+                                                    <div class="form-control-plaintext">
+                                                        <t t-if="auction_request.req_auction_start">
+                                                            <span class="text-dark">
+                                                                <t t-esc="auction_request.req_auction_start"/>
+                                                            </span>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <span class="text-muted">Not set</span>
+                                                        </t>
+                                                    </div>
+                                                </div>
+                                                <div class="edit-mode d-none">
+                                                    <input type="datetime-local" 
+                                                           class="form-control form-control-lg" 
+                                                           name="req_auction_start"
+                                                           id="req_auction_start"
+                                                           t-att-value="auction_request.req_auction_start or ''"
+                                                           required="required"/>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="req_auction_end" class="form-label text-dark fw-semibold">
+                                                    <i class="fa fa-calendar-times me-1 text-danger"></i>End Date
+                                                </label>
+                                                <div class="view-mode">
+                                                    <div class="form-control-plaintext">
+                                                        <t t-if="auction_request.req_auction_end">
+                                                            <span class="text-dark">
+                                                                <t t-esc="auction_request.req_auction_end"/>
+                                                            </span>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <span class="text-muted">Not set</span>
+                                                        </t>
+                                                    </div>
+                                                </div>
+                                                <div class="edit-mode d-none">
+                                                    <input type="datetime-local" 
+                                                           class="form-control form-control-lg" 
+                                                           name="req_auction_end"
+                                                           id="req_auction_end"
+                                                           t-att-value="auction_request.req_auction_end or ''"
+                                                           required="required"/>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Image Section -->
+                                        <div class="row mb-4">
+                                            <div class="col-12">
+                                                <h5 class="text-dark fw-bold mb-3 border-bottom pb-2">
+                                                    <i class="fa fa-image me-2 text-primary"></i>Item Image
+                                                </h5>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-4">
+                                            <div class="view-mode">
+                                                <t t-if="auction_request.image">
+                                                    <div class="text-center">
+                                                        <img t-att-src="'/web/image/auction.item.request/' + str(auction_request.id) + '/image'" 
+                                                             class="img-fluid rounded shadow-sm" 
+                                                             alt="Request Item"
+                                                             style="max-height: 300px; max-width: 100%; object-fit: cover;"/>
+                                                    </div>
+                                                </t>
+                                                <t t-else="">
+                                                    <div class="text-center py-4">
+                                                        <i class="fa fa-image fa-3x text-muted mb-3"></i>
+                                                        <p class="text-muted">No image uploaded</p>
+                                                    </div>
+                                                </t>
+                                            </div>
+                                            
+                                            <div class="edit-mode d-none">
+                                                <label for="request_image" class="form-label text-dark fw-semibold">
+                                                    <i class="fa fa-camera me-1 text-primary"></i>Upload New Image
+                                                </label>
+                                                <div class="upload-area border border-2 border-dashed rounded p-4 text-center" 
+                                                     style="border-color: #017e84 !important; background-color: #f8f9fa;">
+                                                    <i class="fa fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                                                    <h6 class="text-dark">Drop files here or click to browse</h6>
+                                                    <p class="text-muted mb-3">Replace current image with a new one</p>
+                                                    <input type="file" 
+                                                           class="form-control d-none" 
+                                                           name="image"
+                                                           id="request_image" 
+                                                           accept="image/*"/>
+                                                    <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('request_image').click()">
+                                                        <i class="fa fa-folder-open me-2"></i>Choose New Image
+                                                    </button>
+                                                </div>
+                                                <div class="form-text">Leave empty to keep current image. Accepted formats: JPG, PNG, GIF. Maximum size: 5MB.</div>
+                                            </div>
+                                        </div>
+
+                                       
+                                        <!-- Action Buttons -->
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <div class="d-flex justify-content-between pt-3 border-top">
+                                                    <a href="/requests" class="btn btn-outline-secondary btn-lg px-4">
+                                                        <i class="fa fa-arrow-left me-2"></i>Back to Requests
+                                                    </a>
+                                                    
+                                                    <div class="edit-mode d-none">
+                                                        <div class="d-flex gap-2">
+                                                            <button type="button" class="btn btn-outline-secondary btn-lg px-4" onclick="toggleEditMode()">
+                                                                <i class="fa fa-times me-2"></i>Cancel
+                                                            </button>
+                                                            <button type="submit" class="btn btn-primary btn-lg px-4">
+                                                                <i class="fa fa-save me-2"></i>
+                                                                 Save Changes
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <div class="mt-3">
+                                                    <t t-if="request.env.user.has_group('auction_system.auction_system_manager') and auction_request.req_status == 'waiting'">
+                                                        <a t-att-href="'/requests/approve/%s' % auction_request.id" class="btn btn-success btn-lg me-3">
+                                                            <i class="fa fa-check me-2"></i>Approve Request
+                                                        </a>
+                                                        <a t-att-href="'/requests/reject/%s' % auction_request.id" class="btn btn-danger btn-lg">
+                                                            <i class="fa fa-times me-2"></i>Reject Request
+                                                        </a>
+                                                    </t>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                    
+                                </div>
+                            </div>
+
+                            <!-- Status Information -->
+                            <t t-if="auction_request.req_status == 'rejected' and auction_request.request_maker.id == request.env.user.id">
+                                <div class="card shadow-sm border-0 mt-4 border-start border-danger border-3">
+                                    <div class="card-header bg-danger text-white">
+                                        <h6 class="mb-0">
+                                            <i class="fa fa-exclamation-triangle me-2"></i>Rejection Information
+                                        </h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-muted mb-2">Your request was rejected.</p>
+                                        <t t-if="auction_request.feedback">
+                                            <div class="alert alert-warning mt-3" role="alert">
+                                                <h6 class="alert-heading">
+                                                    <i class="fa fa-comment-dots me-2"></i>Manager's Feedback:
+                                                </h6>
+                                                <p class="mb-0" style="white-space: pre-line;">
+                                                    <t t-esc="auction_request.feedback"/>
+                                                </p>
+                                            </div>
+                                        </t>
+                                       
+                                    </div>
+                                </div>
+                            </t>
+
+                            <t t-if="auction_request.req_status == 'approved'">
+                                <div class="card shadow-sm border-0 mt-4 border-start border-success border-3">
+                                    <div class="card-header bg-success text-white">
+                                        <h6 class="mb-0">
+                                            <i class="fa fa-check-circle me-2"></i>Approval Status
+                                        </h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-muted mb-2">Your request has been approved and is now live as an auction!</p>
+                                        <t t-if="auction_request.feedback and auction_request.feedback.strip()">
+                                            <div class="alert alert-success mt-3" role="alert">
+                                                <h6 class="alert-heading">
+                                                    <i class="fa fa-comment-dots me-2"></i>Manager's Feedback:
+                                                </h6>
+                                                <p class="mb-0" style="white-space: pre-line;">
+                                                    <t t-esc="auction_request.feedback"/>
+                                                </p>
+                                            </div>
+                                        </t>
+                                        <div class="mt-3">
+                                            <t t-if="auction_request.auction_id">
+                                                <a t-att-href="'/auction/details/' + str(auction_request.auction_id)" class="btn btn-primary">
+                                                    <i class="fa fa-gavel me-2"></i>View Live Auction
+                                                </a>
+                                            </t>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Odoo-Compatible Styles -->
+                <style>
+                    .card {
+                        border-radius: 6px;
+                    }
+                    
+                    .card-header {
+                        border-radius: 6px 6px 0 0;
+                    }
+                    
+                    .btn-primary {
+                        background-color: #017e84;
+                        border-color: #017e84;
+                    }
+                    
+                    .btn-primary:hover {
+                        background-color: #016065;
+                        border-color: #016065;
+                        transform: translateY(-1px);
+                        box-shadow: 0 4px 8px rgba(1, 126, 132, 0.2);
+                    }
+                    
+                    .btn-outline-primary {
+                        color: #017e84;
+                        border-color: #017e84;
+                    }
+                    
+                    .btn-outline-primary:hover {
+                        background-color: #017e84;
+                        border-color: #017e84;
+                    }
+                    
+                    .text-primary {
+                        color: #017e84 !important;
+                    }
+                    
+                    .bg-primary {
+                        background-color: #017e84 !important;
+                    }
+                    
+                    .form-control:focus, .form-select:focus {
+                        border-color: #017e84;
+                        box-shadow: 0 0 0 0.2rem rgba(1, 126, 132, 0.25);
+                    }
+                    
+                    .input-group-text {
+                        background-color: #f8f9fa;
+                        border-color: #dee2e6;
+                    }
+                    
+                    .breadcrumb-item + .breadcrumb-item::before {
+                        color: #6c757d;
+                    }
+                    
+                    .breadcrumb-item.active {
+                        color: #495057;
+                    }
+                    
+                    .form-control-plaintext {
+                        padding-top: 0.375rem;
+                        padding-bottom: 0.375rem;
+                        margin-bottom: 0;
+                        font-size: inherit;
+                        line-height: 1.5;
+                        color: #212529;
+                        background-color: transparent;
+                        border: solid transparent;
+                        border-width: 1px 0;
+                    }
+                    
+                    .upload-area {
+                        transition: all 0.3s ease;
+                        cursor: pointer;
+                    }
+                    
+                    .upload-area:hover {
+                        background-color: rgba(1, 126, 132, 0.05) !important;
+                    }
+                    
+                    .shadow-sm {
+                        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+                    }
+                    
+                    .bg-light {
+                        background-color: #f8f9fa !important;
+                    }
+                    
+                    .badge {
+                        font-size: 0.875rem;
+                    }
+
+                    /* Feedback Styling */
+                    .feedback-container {
+                        position: relative;
+                    }
+                    
+                    .feedback-textarea {
+                        border: 2px solid #ffc107;
+                        background: linear-gradient(135deg, #fff9e6 0%, #ffffff 100%);
+                        border-radius: 8px;
+                        resize: vertical;
+                        min-height: 120px;
+                        font-size: 0.95rem;
+                        line-height: 1.5;
+                        transition: all 0.3s ease;
+                    }
+                    
+                    .feedback-textarea:focus {
+                        border-color: #ff8c00;
+                        box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+                        background: linear-gradient(135deg, #fffbf0 0%, #ffffff 100%);
+                    }
+                    
+                    .feedback-textarea::placeholder {
+                        color: #856404;
+                        opacity: 0.7;
+                    }
+                    
+                    .feedback-display-container {
+                        margin-top: 0.5rem;
+                    }
+                    
+                    .feedback-display {
+                        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+                        border: 2px solid #6c757d;
+                        border-radius: 8px;
+                        overflow: hidden;
+                        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+                    }
+                    
+                    .feedback-header {
+                        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+                        color: white;
+                        padding: 0.75rem 1rem;
+                        font-size: 0.9rem;
+                        font-weight: 600;
+                        display: flex;
+                        align-items: center;
+                    }
+                    
+                    .feedback-content {
+                        padding: 1rem;
+                        background: white;
+                        border-top: 1px solid #dee2e6;
+                    }
+                    
+                    .feedback-content p {
+                        color: #495057;
+                        font-size: 0.95rem;
+                        line-height: 1.6;
+                        margin-bottom: 0;
+                    }
+
+                    /* Alert styling for feedback in status cards */
+                    .alert-warning {
+                        background: linear-gradient(135deg, #fff3cd 0%, #fef9e7 100%);
+                        border: 1px solid #ffc107;
+                        border-left: 4px solid #ffc107;
+                    }
+                    
+                    .alert-success {
+                        background: linear-gradient(135deg, #d1edff 0%, #e7f3ff 100%);
+                        border: 1px solid #28a745;
+                        border-left: 4px solid #28a745;
+                    }
+                    
+                    .alert-heading {
+                        color: #495057;
+                        font-size: 0.9rem;
+                        margin-bottom: 0.5rem;
+                        display: flex;
+                        align-items: center;
+                    }
+                    
+                    @media (max-width: 768px) {
+                        .d-flex.justify-content-between {
+                            flex-direction: column;
+                            gap: 1rem;
+                        }
+                        
+                        .d-flex.gap-2 {
+                            justify-content: center;
+                        }
+                        
+                        .feedback-textarea {
+                            min-height: 100px;
+                            font-size: 0.9rem;
+                        }
+                        
+                        .feedback-header {
+                            padding: 0.6rem 0.8rem;
+                            font-size: 0.85rem;
+                        }
+                        
+                        .feedback-content {
+                            padding: 0.8rem;
+                        }
+                    }
+                </style>
+
+                <!-- JavaScript for Edit Mode Toggle -->
+                <script>
+                    function toggleEditMode() {
+                        const viewElements = document.querySelectorAll('.view-mode');
+                        const editElements = document.querySelectorAll('.edit-mode');
+                        const editBtn = document.getElementById('editToggleBtn');
+                        
+                        const isEditMode = editElements[0].classList.contains('d-none');
+                        
+                        if (isEditMode) {
+                            // Switch to edit mode
+                            viewElements.forEach(el => el.classList.add('d-none'));
+                            editElements.forEach(el => el.classList.remove('d-none'));
+                            editBtn.innerHTML = '<i class="fa fa-eye me-1"></i>View Mode';
+                        } else {
+                            // Switch to view mode
+                            viewElements.forEach(el => el.classList.remove('d-none'));
+                            editElements.forEach(el => el.classList.add('d-none'));
+                            editBtn.innerHTML = '<i class="fa fa-edit me-1"></i>Edit Request';
+                        }
+                    }
+                </script>
+                
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="manage_requests" name="Auction Requests List">
+        <t t-call="website.layout">
+            <div class="oe_structure oe_empty bg-light min-vh-100">
+                <div class="container py-4">
+                    <!-- Page Header -->
+                    <div class="card shadow-sm border-0 mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <h4 class="mb-0">
+                                        <i class="fa fa-file-alt me-2"></i> Auction Requests Manager
+                                    </h4>
+                                </div>
+                                <div class="col-auto">
+                                    <span class="badge bg-light text-primary fs-6">
+                                        <t t-esc="len(auction_requests)"/> Total Requests 
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted mb-0">Manage your auction item requests and track their approval status</p>
+                        </div>
+                    </div>
+
+                    <!-- Filter and Stats Section -->
+                    <div class="card shadow-sm border-0 mb-4">
+                        <div class="card-body">
+                            <div class="row g-3 align-items-center">
+                                <div class="col-md-6">
+                                   <form method="get" action="/requests" class="input-group">
+                                        <span class="input-group-text bg-light border-end-0">
+                                            <i class="fa fa-search text-muted"></i>
+                                        </span>
+                                        <input 
+                                            type="text" 
+                                            class="form-control border-start-0" 
+                                            placeholder="Search your requests..." 
+                                            name="search"
+                                            id="request_search"
+                                            t-att-value="search_query"
+                                        />
+                                        <button class="btn btn-primary" type="submit">Search</button>
+                                    </form>
+                                </div>
+                                <div class="col-md-3">
+                                    <form method="get" action="requests">
+                                        <select class="form-select" name="status" onchange="this.form.submit()">
+                                            <option value="" t-att-selected="'' == selected_status">All Status</option>
+                                            <option value="waiting" t-att-selected="'waiting' == selected_status">Waiting</option>
+                                            <option value="approved" t-att-selected="'approved' == selected_status">Approved</option>
+                                            <option value="rejected" t-att-selected="'rejected' == selected_status">Rejected</option>
+                                        </select>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Request Stats Cards -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="card border-0 shadow-sm text-center">
+                                <div class="card-body py-3">
+                                   <i class="fas fa-clock fa-2x text-warning mb-2"></i>
+                                    <h5 class="fw-bold text-dark mb-0"><t t-esc="waiting_count"/></h5>
+                                    <small class="text-muted">Waiting</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <div class="card border-0 shadow-sm text-center">
+                                <div class="card-body py-3">
+                                    <i class="fa fa-check-circle fa-2x text-success mb-2"></i>
+                                    <h5 class="fw-bold text-dark mb-0"><t t-esc="approved_count"/></h5>
+                                    <small class="text-muted">Approved</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <div class="card border-0 shadow-sm text-center">
+                                <div class="card-body py-3">
+                                    <i class="fa fa-times-circle fa-2x text-danger mb-2"></i>
+                                    <h5 class="fw-bold text-dark mb-0"><t t-esc="rejected_count"/></h5>
+                                    <small class="text-muted">Rejected</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Requests List -->
+                    <div class="row g-4" id="requests_list">                                               
+                        <t t-foreach="auction_requests" t-as="req">
+                            <div class="col-12 request-item">
+                                <div class="card shadow-sm border-0 request-card">
+                                    <div class="card-body">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-2">
+                                                <img t-att-src="image_data_uri(req.image)" 
+                                                     class="img-fluid rounded" 
+                                                     alt="Request Item" 
+                                                     style="height: 80px; width: 80px; object-fit: cover;"/>
+                                            </div>
+                                            
+                                            <div class="col-md-4">
+                                                <h6 class="fw-bold text-dark mb-1">
+                                                    <t t-esc="req.name"/>
+                                                </h6>
+                                                <p class="text-muted small mb-1">
+                                                    <t t-esc="req.description[:80]"/>...
+                                                </p>
+                                                <div class="d-flex align-items-center mb-1">
+                                                    <i class="fa fa-tag text-muted me-1"></i>
+                                                    <small class="text-muted">
+                                                        <t t-esc="dict(req._fields['categories'].selection)[req.categories]"/>
+                                                    </small>
+                                                </div>
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fa fa-clock text-muted me-1"></i>
+                                                    <small class="text-muted">
+                                                        Requested: <t t-esc="req.create_date"/>
+                                                    </small>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <div class="text-center">
+                                                    <div class="mb-1">
+                                                        <small class="text-muted d-block">Starting Price</small>
+                                                        <h5 class="fw-bold text-primary mb-0">
+                                                            $<t t-esc="req.starting_price"/>
+                                                        </h5>
+                                                    </div>
+                                                    <div t-if="req.req_auction_start and req.req_auction_end">
+                                                        <small class="text-muted d-block">Auction Period</small>
+                                                        <span class="fw-bold text-dark small">
+                                                            <t t-esc="req.req_auction_start"/> - <t t-esc="req.req_auction_end"/>
+                                                        </span>
+                                                    </div>
+                                                    <div t-else="">
+                                                        <small class="text-muted d-block">Auction Period</small>
+                                                        <span class="fw-bold text-dark small">N/A</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-md-3">
+                                                <div class="text-end">
+                                                    <div class="mb-2">
+                                                        <t t-if="req.req_status == 'waiting'">
+                                                            <span class="badge bg-warning px-3 py-2">
+                                                                <i class="fa fa-clock me-1"></i>
+
+                                                                Waiting
+                                                                
+                                                            </span>
+                                                        </t>
+                                                        <t t-elif="req.req_status == 'approved'">
+                                                            <span class="badge bg-success px-3 py-2">
+                                                                <i class="fa fa-check me-1"></i>Approved
+                                                            </span>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <span class="badge bg-danger px-3 py-2">
+                                                                <i class="fa fa-times me-1"></i>Rejected
+                                                            </span>
+                                                        </t>
+                                                    </div>
+                                                    
+                                                    <div class="d-flex gap-2 justify-content-end">
+                                                        <t t-if="req.req_status == 'waiting' or req.req_status == 'rejected'">
+                                                            
+                                                            <a t-att-href="'/request/details/%s' % req.id" 
+                                                               class="btn btn-outline-secondary btn-sm">
+                                                                <i class="fa fa-edit me-1"></i>View
+                                                            </a>
+                                                        </t>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                       
+                    </div>
+
+    
+                    <!-- No Requests Message -->
+                    
+                    <t t-if="not auction_requests">
+                        <div class="card shadow-sm border-0 mt-5">
+                            <div class="card-body text-center py-5">
+                                <i class="fa fa-file-alt fa-4x text-muted mb-4"></i>
+                                <h3 class="text-muted mb-3">No Requests Yet</h3>
+                                <p class="text-muted mb-4">You haven't submitted any auction requests yet. Start by creating your first request!</p>
+                                <a href="/auction/request/create" class="btn btn-primary btn-lg">
+                                    <i class="fa fa-plus me-2"></i>Create Request
+                                </a>
+                            </div>
+                        </div>
+                    </t>
+                   
+                </div>
+
+                <!-- Custom Odoo-Compatible Styles -->
+                <style>
+                    .card {
+                        border-radius: 6px;
+                    }
+                    
+                    .card-header {
+                        border-radius: 6px 6px 0 0;
+                    }
+                    
+                    .btn-primary {
+                        background-color: #017e84;
+                        border-color: #017e84;
+                    }
+                    
+                    .btn-primary:hover {
+                        background-color: #016065;
+                        border-color: #016065;
+                        transform: translateY(-1px);
+                        box-shadow: 0 4px 8px rgba(1, 126, 132, 0.2);
+                    }
+                    
+                    .btn-outline-primary {
+                        color: #017e84;
+                        border-color: #017e84;
+                    }
+                    
+                    .btn-outline-primary:hover {
+                        background-color: #017e84;
+                        border-color: #017e84;
+                    }
+                    
+                    .btn-success {
+                        background-color: #28a745;
+                        border-color: #28a745;
+                    }
+                    
+                    .btn-success:hover {
+                        background-color: #218838;
+                        border-color: #1e7e34;
+                        transform: translateY(-1px);
+                        box-shadow: 0 4px 8px rgba(40, 167, 69, 0.2);
+                    }
+                    
+                    .text-primary {
+                        color: #017e84 !important;
+                    }
+                    
+                    .bg-primary {
+                        background-color: #017e84 !important;
+                    }
+                    
+                    .request-card {
+                        transition: all 0.3s ease;
+                    }
+                    
+                    .request-card:hover {
+                        transform: translateX(5px);
+                        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
+                    }
+                    
+                    .form-control:focus, .form-select:focus {
+                        border-color: #017e84;
+                        box-shadow: 0 0 0 0.2rem rgba(1, 126, 132, 0.25);
+                    }
+                    
+                    .input-group-text {
+                        background-color: #f8f9fa;
+                        border-color: #dee2e6;
+                    }
+                    
+                    .breadcrumb-item + .breadcrumb-item::before {
+                        color: #6c757d;
+                    }
+                    
+                    .breadcrumb-item.active {
+                        color: #495057;
+                    }
+                    
+                    .badge.bg-success {
+                        background-color: #28a745 !important;
+                    }
+                    
+                    .badge.bg-danger {
+                        background-color: #dc3545 !important;
+                    }
+                    
+                    .badge.bg-warning {
+                        background-color: #ffc107 !important;
+                        color: #000 !important;
+                    }
+                    
+                    .badge.bg-secondary {
+                        background-color: #6c757d !important;
+                    }
+                    
+                    .shadow-sm {
+                        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+                    }
+                    
+                    .bg-light {
+                        background-color: #f8f9fa !important;
+                    }
+                    
+                    .text-success {
+                        color: #28a745 !important;
+                    }
+                    
+                    .text-danger {
+                        color: #dc3545 !important;
+                    }
+                    
+                    @media (max-width: 768px) {
+                        .request-card:hover {
+                            transform: none;
+                        }
+                        
+                        .d-flex.gap-2 {
+                            flex-direction: column;
+                            gap: 0.5rem !important;
+                        }
+                        
+                        .col-md-3 .text-end {
+                            text-align: center !important;
+                            margin-top: 1rem;
+                        }
+                    }
+                </style>
+            </div>
+        </t>
+    </template>
+</odoo>

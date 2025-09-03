@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_auction_item_user,auction.item.user,model_auction_item,auction_system_user,1,0,0,0
+access_auction_item_manager,auction.item.manager,model_auction_item,auction_system_manager,1,1,1,1
+access_auction_bid_user,auction.bid.user,model_auction_bid,auction_system_user,1,0,1,0
+access_auction_bid_manager,auction.bid.manager,model_auction_bid,auction_system_manager,1,1,1,1
+access_bid_wizard_user,auction.bid.wizard.user,model_bid_wizard,auction_system_user,0,0,0,0
+access_bid_wizard_manager,auction.bid.wizard.manager,model_bid_wizard,auction_system_manager,1,1,1,1
+access_auction_request_user,auction.request.user,model_auction_item_request,auction_system_user,1,1,1,1
+access_auction_request_manager,auction.request.manager,model_auction_item_request,auction_system_manager,1,1,1,1

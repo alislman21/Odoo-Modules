@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="create_request" name="Create Auction Request">
+        <t t-call="website.layout">
+            <div class="oe_structure oe_empty bg-light min-vh-100">
+                <div class="container py-4">
+                    <!-- Breadcrumb -->
+                    <nav class="mb-4">
+                        <ol class="breadcrumb bg-white px-3 py-2 rounded shadow-sm">
+                            <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
+                            <li class="breadcrumb-item"><a href="/auctions" class="text-decoration-none">Auctions</a></li>
+                            <li class="breadcrumb-item active">Create Auction</li>
+                        </ol>
+                    </nav>
+
+                    <div class="row justify-content-center">
+                        <div class="col-lg-8">
+                            <!-- Form Header -->
+                            <div class="card shadow-sm border-0 mb-4">
+                                <div class="card-header bg-primary text-white">
+                                    <h4 class="mb-0">
+                                        <i class="fa fa-plus-circle me-2"></i>Create New Auction
+                                    </h4>
+                                </div>
+                                <div class="card-body">
+                                    <p class="text-muted mb-0">Fill in the details below to create your auction listing</p>
+                                </div>
+                            </div>
+
+                            <!-- Main Form -->
+                            <div class="card shadow-sm border-0">
+                                <div class="card-body p-4">
+                                    <form method="post" action="/add-request" enctype="multipart/form-data" >
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        
+                                        <!-- Basic Information Section -->
+                                        <div class="row mb-4">
+                                            <div class="col-12">
+                                                <h5 class="text-dark fw-bold mb-3 border-bottom pb-2">
+                                                    <i class="fa fa-info-circle me-2 text-primary"></i>Basic Information
+                                                </h5>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-3 mb-4">
+                                            <div class="col-md-8">
+                                                <label for="auction_name" class="form-label text-dark fw-semibold">
+                                                    <i class="fa fa-tag me-1 text-primary"></i>Auction Name
+                                                </label>
+                                                <input type="text" 
+                                                       class="form-control form-control-lg" 
+                                                       name="name"
+                                                       id="auction_name" 
+                                                       placeholder="Enter auction item name"
+                                                       required="required"/>
+                                                <div class="form-text">Provide a clear, descriptive name for your auction item</div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="auction_category" class="form-label text-dark fw-semibold">
+                                                    <i class="fa fa-list me-1 text-primary"></i>Category
+                                                </label>
+                                                <select class="form-select form-select-lg" name="category" id="auction_category" required="required">
+                                                    <option value="">Select Category</option>
+                                                    <option value="art">Art &amp; Collectibles</option>
+                                                    <option value="furniture">Furniture</option>
+                                                    <option value="electronics">Electronics</option>        
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-4">
+                                            <label for="auction_description" class="form-label text-dark fw-semibold">
+                                                <i class="fa fa-align-left me-1 text-primary"></i>Description
+                                            </label>
+                                            <textarea class="form-control" 
+                                                      name="description"
+                                                      id="auction_description" 
+                                                      rows="4" 
+                                                      placeholder="Provide detailed information about the item, its condition, history, and any other relevant details..."
+                                                      required="required"></textarea>
+                                            <div class="form-text">Include condition, provenance, and any special features</div>
+                                        </div>
+
+                                        <!-- Pricing Section -->
+                                        <div class="row mb-4">
+                                            <div class="col-12">
+                                                <h5 class="text-dark fw-bold mb-3 border-bottom pb-2">
+                                                    <i class="fa fa-dollar-sign me-2 text-primary"></i>Pricing &amp; Schedule
+                                                </h5>
+                                            </div>
+                                        </div>
+
+                                        <div class="row g-3 mb-4">
+                                            <div class="col-md-4">
+                                                <label for="starting_price" class="form-label text-dark fw-semibold">
+                                                    <i class="fa fa-money-bill me-1 text-success"></i>Starting Price
+                                                </label>
+                                                <div class="input-group input-group-lg">
+                                                    <span class="input-group-text bg-light">$</span>
+                                                    <input type="number" 
+                                                           class="form-control" 
+                                                           name="starting_price"
+                                                           id="starting_price" 
+                                                           placeholder="0.00" 
+                                                           min="0" 
+                                                           step="0.01"
+                                                           required="required"/>
+                                                </div>
+                                                <div class="form-text">Minimum starting bid amount</div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="req_auction_start" class="form-label text-dark fw-semibold">
+                                                    <i class="fa fa-calendar-plus me-1 text-info"></i>Start Date
+                                                </label>
+                                                <input type="datetime-local" 
+                                                       class="form-control form-control-lg" 
+                                                       name="req_auction_start"
+                                                       id="req_auction_start"
+                                                       required="required"/>
+                                                <div class="form-text">When bidding begins</div>
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label for="req_auction_end" class="form-label text-dark fw-semibold">
+                                                    <i class="fa fa-calendar-times me-1 text-danger"></i>End Date
+                                                </label>
+                                                <input type="datetime-local" 
+                                                       class="form-control form-control-lg" 
+                                                       name="req_auction_end"
+                                                       id="req_auction_end"
+                                                       required="required"/>
+                                                <div class="form-text">When bidding closes</div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Image Upload Section -->
+                                        <div class="row mb-4">
+                                            <div class="col-12">
+                                                <h5 class="text-dark fw-bold mb-3 border-bottom pb-2">
+                                                    <i class="fa fa-image me-2 text-primary"></i>Item Images
+                                                </h5>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-4">
+                                            <label for="auction_image" class="form-label text-dark fw-semibold">
+                                                <i class="fa fa-camera me-1 text-primary"></i>Upload Images
+                                            </label>
+                                            <div class="upload-area border border-2 border-dashed rounded p-4 text-center" 
+                                                 style="border-color: #017e84 !important; background-color: #f8f9fa;">
+                                                <i class="fa fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                                                <h6 class="text-dark">Drop files here or click to browse</h6>
+                                                <p class="text-muted mb-3">Upload high-quality images of your item</p>
+                                                <input type="file" 
+                                                       class="form-control d-none" 
+                                                       name="image"
+                                                       id="auction_image" 
+                                                       multiple="multiple" 
+                                                       accept="image/*"
+                                                       required="required"/>
+                                                <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('auction_image').click()">
+                                                    <i class="fa fa-folder-open me-2"></i>Choose Files
+                                                </button>
+                                            </div>
+                                            <div class="form-text">Accepted formats: JPG, PNG, GIF. Maximum size: 5MB per image.</div>
+                                        </div>
+
+                                        <!-- Action Buttons -->
+                                        <div class="row">
+                                            <div class="col-12">
+                                                <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                                                    <a href="/auctions" class="btn btn-outline-secondary btn-lg px-4">
+                                                        <i class="fa fa-times me-2"></i>Cancel
+                                                    </a>
+                                                    <button type="submit" class="btn btn-primary btn-lg px-4">
+                                                        <i class="fa fa-gavel me-2"></i>Create Auction
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Help Section -->
+                            <div class="card shadow-sm border-0 mt-4">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0 text-muted">
+                                        <i class="fa fa-question-circle me-2"></i>Need Help?
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-4 text-center mb-3">
+                                            <i class="fa fa-lightbulb fa-2x text-warning mb-2"></i>
+                                            <h6>Tips for Success</h6>
+                                            <small class="text-muted">Learn how to create compelling auction listings</small>
+                                        </div>
+                                        <div class="col-md-4 text-center mb-3">
+                                            <i class="fa fa-headset fa-2x text-info mb-2"></i>
+                                            <h6>Get Support</h6>
+                                            <small class="text-muted">Contact our team for assistance</small>
+                                        </div>
+                                        <div class="col-md-4 text-center mb-3">
+                                            <i class="fa fa-book fa-2x text-success mb-2"></i>
+                                            <h6>Documentation</h6>
+                                            <small class="text-muted">Read our complete guide</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Odoo-Compatible Styles -->
+                <style>
+                    .card {
+                        border-radius: 6px;
+                    }
+                    
+                    .card-header {
+                        border-radius: 6px 6px 0 0;
+                    }
+                    
+                    .btn-primary {
+                        background-color: #017e84;
+                        border-color: #017e84;
+                    }
+                    
+                    .btn-primary:hover {
+                        background-color: #016065;
+                        border-color: #016065;
+                        transform: translateY(-1px);
+                        box-shadow: 0 4px 8px rgba(1, 126, 132, 0.2);
+                    }
+                    
+                    .btn-outline-primary {
+                        color: #017e84;
+                        border-color: #017e84;
+                    }
+                    
+                    .btn-outline-primary:hover {
+                        background-color: #017e84;
+                        border-color: #017e84;
+                    }
+                    
+                    .text-primary {
+                        color: #017e84 !important;
+                    }
+                    
+                    .bg-primary {
+                        background-color: #017e84 !important;
+                    }
+                    
+                    .form-control:focus, .form-select:focus {
+                        border-color: #017e84;
+                        box-shadow: 0 0 0 0.2rem rgba(1, 126, 132, 0.25);
+                    }
+                    
+                    .input-group-text {
+                        background-color: #f8f9fa;
+                        border-color: #dee2e6;
+                    }
+                    
+                    .breadcrumb-item + .breadcrumb-item::before {
+                        color: #6c757d;
+                    }
+                    
+                    .breadcrumb-item.active {
+                        color: #495057;
+                    }
+                    
+                    .shadow-sm {
+                        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+                    }
+                    
+                    .bg-light {
+                        background-color: #f8f9fa !important;
+                    }
+                    
+                    .upload-area {
+                        transition: all 0.3s ease;
+                        cursor: pointer;
+                    }
+                    
+                    .upload-area:hover {
+                        background-color: rgba(1, 126, 132, 0.05) !important;
+                    }
+                    
+                    .form-label {
+                        margin-bottom: 0.7rem;
+                    }
+                    
+                    .form-text {
+                        font-size: 0.875rem;
+                        margin-top: 0.5rem;
+                    }
+                    
+                    @media (max-width: 768px) {
+                        .d-flex.justify-content-end {
+                            flex-direction: column;
+                        }
+                        
+                        .d-flex.justify-content-end .btn {
+                            margin-bottom: 0.5rem;
+                        }
+                    }
+                </style>
+            </div>
+        </t>
+    </template>
+</odoo>

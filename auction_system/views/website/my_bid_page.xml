@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="my_bids_page" name="My Bids Page">
+        <t t-call="website.layout">
+            <div class="oe_structure oe_empty bg-light min-vh-100">
+                <div class="container py-4">
+                    <!-- Breadcrumb -->
+                    <nav class="mb-4">
+                        <ol class="breadcrumb bg-white px-3 py-2 rounded shadow-sm">
+                            <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
+                            <li class="breadcrumb-item"><a href="/auctions" class="text-decoration-none">Auctions</a></li>
+                            <li class="breadcrumb-item active">My Bids</li>
+                        </ol>
+                    </nav>
+
+                    <!-- Page Header -->
+                    <div class="card shadow-sm border-0 mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <h4 class="mb-0">
+                                        <i class="fa fa-hand-paper me-2"></i>My Bids
+                                    </h4>
+                                </div>
+                                <div class="col-auto">
+                                    <span class="badge bg-light text-primary fs-6">
+                                        <t t-esc="len(bids)"/> Total Bids
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted mb-0">Track all your auction bids and their current status</p>
+                        </div>
+                    </div>
+
+                    <!-- Filter and Stats Section -->
+                    <div class="card shadow-sm border-0 mb-4">
+                        <div class="card-body">
+                            <div class="row g-3 align-items-center">
+                                <div class="col-md-6">
+                                   <form method="get" action="/my-bids" class="input-group">
+                                        <span class="input-group-text bg-light border-end-0">
+                                            <i class="fa fa-search text-muted"></i>
+                                        </span>
+                                        <input 
+                                            type="text" 
+                                            class="form-control border-start-0" 
+                                            placeholder="Search your bids..." 
+                                            name="search"
+                                            id="bid_search"
+                                            t-att-value="search_query"
+                                        />
+                                        <button class="btn btn-primary" type="submit">Search</button>
+                                    </form>
+
+                                </div>
+                                <div class="col-md-3">
+                                    <form method="get" action="/my-bids">
+                                        <select class="form-select" name="status" onchange="this.form.submit()">
+                                            <option value="" t-att-selected="'' == selected_status">All Status</option>
+                                            <option value="won" t-att-selected="'won' == selected_status">Won</option>
+                                            <option value="lost" t-att-selected="'lost' == selected_status">Lost</option>
+                                        </select>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bids Stats Cards -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <div class="card border-0 shadow-sm text-center">
+                                <div class="card-body py-3">
+                                    <i class="fa fa-check-circle fa-2x text-success mb-2"></i>
+                                    <h5 class="fw-bold text-dark mb-0"><t t-esc="won_bids_count"/> </h5>
+                                    <small class="text-muted">Won</small>
+                                </div>
+                            </div>
+                        </div>
+                         
+                        <div class="col-md-3">
+                            <div class="card border-0 shadow-sm text-center">
+                                <div class="card-body py-3">
+                                    <i class="fa fa-times-circle fa-2x text-muted mb-2"></i>
+                                    <h5 class="fw-bold text-dark mb-0"><t t-esc="lost_bids_count"/></h5>
+                                    <small class="text-muted">Lost</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-0 shadow-sm text-center">
+                                <div class="card-body py-3">
+                                    <i class="fa fa-usd fa-2x text-info mb-2"></i>
+                                    <h5 class="fw-bold text-dark mb-0"><t t-esc="total_amount"/></h5>
+                                    <small class="text-muted">Total Bid Value</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bids List -->
+                    <div class="row g-4" id="bids_list">
+                        <t t-foreach="bids" t-as="bid">
+                            <div class="col-12 bid-item">
+                                <div class="card shadow-sm border-0 bid-card">
+                                    <div class="card-body">
+                                        <div class="row align-items-center">
+                                            <!-- Auction Image and Details -->
+                                            <div class="col-md-2">
+                                                <img t-att-src="image_data_uri(bid.auction_item_id.image)" 
+                                                     class="img-fluid rounded" 
+                                                     alt="Auction Item" 
+                                                     style="height: 80px; width: 80px; object-fit: cover;"/>
+                                            </div>
+                                            
+                                            <div class="col-md-4">
+                                                <h6 class="fw-bold text-dark mb-1">
+                                                    <t t-esc="bid.auction_item_id.name"/>
+                                                </h6>
+                                                <p class="text-muted small mb-1">
+                                                    <t t-esc="bid.auction_item_id.description[:80]"/>...
+                                                </p>
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fa fa-clock text-muted me-1"></i>
+                                                    <small class="text-muted">
+                                                        Ends: <t t-esc="bid.auction_item_id.auction_end"/>
+                                                    </small>
+                                                </div>
+                                            </div>
+
+                                            <!-- Bid Information -->
+                                            <div class="col-md-3">
+                                                <div class="text-center">
+                                                    <div class="mb-1">
+                                                        <small class="text-muted d-block">Your Bid</small>
+                                                        <h5 class="fw-bold text-primary mb-0">
+                                                            $<t t-esc="bid.bid_amount"/>
+                                                        </h5>
+                                                    </div>
+                                                    <div>
+                                                        <small class="text-muted d-block">Current Highest</small>
+                                                        <span class="fw-bold text-dark">
+                                                            $<t t-esc="bid.auction_item_id.current_price"/>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Status and Actions -->
+                                            <div class="col-md-3">
+                                                <div class="text-end">
+                                                    <!-- Status Badge -->
+                                                    <div class="mb-2">
+                                                        <!-- if he has highest bid then currently he is winning -->
+                                                        <t t-if="bid.auction_item_id.status == 'active' and bid.bid_amount >= bid.auction_item_id.current_price">
+                                                            <span class="badge bg-success px-3 py-2">
+                                                                <i class="fa fa-trophy me-1"></i>Winning
+                                                            </span>
+                                                        </t>
+                                                        <t t-elif="bid.auction_item_id.status == 'ended' and bid.auction_item_id.winner_id.id == bid.bidder_id.id">
+                                                            <span class="badge bg-warning px-3 py-2">
+                                                                <i class="fa fa-crown me-1"></i>Won
+                                                            </span>
+                                                        </t>
+                                                        <t t-elif="bid.auction_item_id.status == 'ended' and bid.auction_item_id.winner_id.id != bid.bidder_id.id">
+                                                            <span class="badge bg-secondary px-3 py-2">
+                                                                <i class="fa fa-times me-1"></i>Lost
+                                                            </span>
+                                                        </t>
+                                                        <t t-else="">
+                                                            <span class="badge bg-danger px-3 py-2">
+                                                                <i class="fa fa-arrow-down me-1"></i>Outbid
+                                                            </span>
+                                                        </t>
+                                                    </div>
+                                                    
+                                                    <!-- Action Buttons -->
+                                                    <div class="d-flex gap-2 justify-content-end">
+                                                        <t t-if="bid.auction_item_id.status == 'active'">
+                                                            <a t-att-href="'/auction/details/%s' % bid.auction_item_id.id" 
+                                                               class="btn btn-outline-primary btn-sm">
+                                                                <i class="fa fa-eye me-1"></i>View
+                                                            </a>
+                    
+                                                        </t>
+                                                        <t t-else="">
+                                                            <a t-att-href="'/auction/details/%s' % bid.auction_item_id.id" 
+                                                               class="btn btn-outline-secondary btn-sm">
+                                                                <i class="fa fa-history me-1"></i>View Result
+                                                            </a>
+                                                        </t>
+                                                    </div>
+                                                    
+                                                    <!-- Bid Time -->
+                                                    <div class="mt-2">
+                                                        <small class="text-muted">
+                                                            <i class="fa fa-calendar me-1"></i>
+                                                            Bid placed: <t t-esc="bid.bid_time_formated"/>
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+
+                    <!-- No Bids Message -->
+                    <t t-if="not bids">
+                        <div class="card shadow-sm border-0 mt-5">
+                            <div class="card-body text-center py-5">
+                                <i class="fa fa-hand-paper fa-4x text-muted mb-4"></i>
+                                <h3 class="text-muted mb-3">No Bids Yet</h3>
+                                <p class="text-muted mb-4">You haven't placed any bids on auctions yet. Start exploring and place your first bid!</p>
+                                <a href="/auctions" class="btn btn-primary btn-lg">
+                                    <i class="fa fa-search me-2"></i>Browse Auctions
+                                </a>
+                            </div>
+                        </div>
+                    </t>
+
+                    <!-- Pagination
+                    <t t-if="bids">
+                        <div class="card shadow-sm border-0 mt-4">
+                            <div class="card-body">
+                                <nav aria-label="Bids pagination">
+                                    <ul class="pagination justify-content-center mb-0">
+                                        <li class="page-item">
+                                            <a class="page-link" href="#" aria-label="Previous">
+                                                <span aria-hidden="true">«</span>
+                                            </a>
+                                        </li>
+                                        <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                        <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                        <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                        <li class="page-item">
+                                            <a class="page-link" href="#" aria-label="Next">
+                                                <span aria-hidden="true">»</span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        </div>
+                    </t> -->
+                </div>
+
+                <!-- Custom Odoo-Compatible Styles -->
+                <style>
+                    .card {
+                        border-radius: 6px;
+                    }
+                    
+                    .card-header {
+                        border-radius: 6px 6px 0 0;
+                    }
+                    
+                    .btn-primary {
+                        background-color: #017e84;
+                        border-color: #017e84;
+                    }
+                    
+                    .btn-primary:hover {
+                        background-color: #016065;
+                        border-color: #016065;
+                        transform: translateY(-1px);
+                        box-shadow: 0 4px 8px rgba(1, 126, 132, 0.2);
+                    }
+                    
+                    .btn-outline-primary {
+                        color: #017e84;
+                        border-color: #017e84;
+                    }
+                    
+                    .btn-outline-primary:hover {
+                        background-color: #017e84;
+                        border-color: #017e84;
+                    }
+                    
+                    .text-primary {
+                        color: #017e84 !important;
+                    }
+                    
+                    .bg-primary {
+                        background-color: #017e84 !important;
+                    }
+                    
+                    .bid-card {
+                        transition: all 0.3s ease;
+                    }
+                    
+                    .bid-card:hover {
+                        transform: translateX(5px);
+                        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
+                    }
+                    
+                    .form-control:focus, .form-select:focus {
+                        border-color: #017e84;
+                        box-shadow: 0 0 0 0.2rem rgba(1, 126, 132, 0.25);
+                    }
+                    
+                    .input-group-text {
+                        background-color: #f8f9fa;
+                        border-color: #dee2e6;
+                    }
+                    
+                    .breadcrumb-item + .breadcrumb-item::before {
+                        color: #6c757d;
+                    }
+                    
+                    .breadcrumb-item.active {
+                        color: #495057;
+                    }
+                    
+                    .badge.bg-success {
+                        background-color: #28a745 !important;
+                    }
+                    
+                    .badge.bg-danger {
+                        background-color: #dc3545 !important;
+                    }
+                    
+                    .badge.bg-warning {
+                        background-color: #ffc107 !important;
+                        color: #000 !important;
+                    }
+                    
+                    .badge.bg-secondary {
+                        background-color: #6c757d !important;
+                    }
+                    
+                    .shadow-sm {
+                        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+                    }
+                    
+                    .bg-light {
+                        background-color: #f8f9fa !important;
+                    }
+                    
+                    .page-link {
+                        color: #017e84;
+                    }
+                    
+                    .page-item.active .page-link {
+                        background-color: #017e84;
+                        border-color: #017e84;
+                    }
+                    
+                    @media (max-width: 768px) {
+                        .bid-card:hover {
+                            transform: none;
+                        }
+                        
+                        .d-flex.gap-2 {
+                            flex-direction: column;
+                            gap: 0.5rem !important;
+                        }
+                    }
+                </style>
+            </div>
+        </t>
+    </template>
+</odoo>

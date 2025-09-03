@@ -1,0 +1,63 @@
+<odoo>
+    <template id="booking_form_page" name="Meeting Booking Form">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <div class="container">
+                    <h1 class="text-center my-4">Book a Meeting Room</h1>
+
+                   <form id="booking_form" action="/website/booking/submit" method="post">
+                       <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+
+                      <!-- Booked by (optional: preselect current user's employee) -->
+                      <div class="form-group">
+                        <label for="booked_by">Booked by</label>
+                        <select name="booked_by" class="form-control">
+                          <t t-foreach="request.env['hr.employee'].search([])" t-as="employee">
+                            <option t-att-value="employee.id"
+                                    t-att-selected="employee.user_id and employee.user_id.id == request.env.user.id">
+                              <t t-esc="employee.name"/>
+                            </option>
+                          </t>
+                        </select>
+                      </div>
+
+                      <!-- Date/time inputs (use datetime-local in browser) -->
+                      <div class="form-group">
+                        <label for="start_time">Start time</label>
+                        <input type="datetime-local" name="start_time" class="form-control"/>
+                      </div>
+                      <div class="form-group">
+                        <label for="end_time">End time</label>
+                        <input type="datetime-local" name="end_time" class="form-control"/>
+                      </div>
+
+                      <!-- Room select -->
+                      <div class="form-group">
+                        <label for="room_id">Meeting room</label>
+                        <select name="room_id" class="form-control">
+                          <t t-foreach="request.env['meeting.room'].search([])" t-as="room">
+                            <option t-att-value="room.id"><t t-esc="room.name"/></option>
+                          </t>
+                        </select>
+                      </div>
+                       <br></br>
+                       <br></br>
+                      <select name="attendees_id" class="form-control" multiple="multiple" required="True">
+                        <t t-foreach="request.env['hr.employee'].search([])" t-as="employee">
+                            <option t-att-value="employee.id">
+                                <span t-field="employee.name"/>
+                            </option>
+                        </t>
+                      </select>
+                       <br></br>
+                       <br></br>
+                       <br></br>
+                       <br></br>
+                       <button type="submit" class="btn btn-primary">Book</button>
+                   </form>
+
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

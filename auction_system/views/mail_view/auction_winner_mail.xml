@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="email_winner_auction" model="mail.template">
+         <field name="name">Auction Winner Notification</field>
+         <field name="model_id" ref="auction_system.model_auction_item"/>
+         <field name="subject">Congratulations! You Won the Auction</field>
+         <field name="email_to">{{ object.winner_id.email }}</field>
+         <field name="body_html" type="html">
+             <div style="margin: 0px; padding: 0px;">
+                 <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                     Hello <span style="font-weight: bold;" t-out="object.winner_id.name"/>, <br/>
+                     <br/>
+                     Congratulations! You have won the auction for the item: <strong><t t-out="object.name"/></strong>.
+                     <br/>
+                     <br/>
+                     You can view the auction details here:
+                     <a t-attf-href="/web#id=#{object.id}&amp;view_type=form&amp;model=auction.item">View Auction</a>
+                     <br/>
+                     <br/>
+                     Best regards,
+                     <br/>
+                     <t t-out="object.auction_maker.name"/>
+                 </p>
+             </div>
+         </field>
+         <field name="lang">en_US</field>
+         <field name="auto_delete" eval="True"/>
+    </record>
+</odoo>

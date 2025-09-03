@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_meeting_room_user,meeting.room.user,model_meeting_room,group_meeting_room_user,1,0,0,0
+access_meeting_room_manager,meeting.room.manager,model_meeting_room,group_meeting_room_manager,1,1,1,1
+access_meeting_room_booking_user,meeting.room.booking.user,model_meeting_room_booking,group_meeting_room_user,1,1,1,1
+access_meeting_room_booking_manager,meeting.room.booking.manager,model_meeting_room_booking,group_meeting_room_manager,1,1,1,1
+access_meeting_room_facilities_user,meeting.room.facilitie,model_meeting_room_facilities,group_meeting_room_user,1,0,0,0
+access_meeting_room_facilities_manager,meeting.room.facilitie,model_meeting_room_facilities,group_meeting_room_manager,1,1,1,1
+access_manager_approve_wizard_user,access.manager.approve.wizard.user,model_manager_approve_wizard,group_meeting_room_user,0,0,0,0
+access_manager_approve_wizard_user,access.manager.approve.wizard.manager,model_manager_approve_wizard,group_meeting_room_manager,1,1,1,1

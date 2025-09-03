@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="user_profile_page" name="User Profile Page">
+        <t t-call="website.layout">
+            <div class="oe_structure oe_empty bg-light min-vh-100">
+                <div class="container py-4">
+                    
+                    <!-- Breadcrumb -->
+                    <nav class="mb-4">
+                        <ol class="breadcrumb bg-white px-3 py-2 rounded shadow-sm">
+                            <li class="breadcrumb-item"><a href="/" class="text-decoration-none">Home</a></li>
+                            <li class="breadcrumb-item active">My Profile</li>
+                        </ol>
+                    </nav>
+
+                    <div class="row">
+                        <!-- Profile Sidebar -->
+                        <div class="col-lg-4">
+                            <!-- Profile Card -->
+                            <div class="card shadow-sm border-0 mb-4">
+                                <div class="card-header bg-primary text-white text-center">
+                                    <h5 class="mb-0">
+                                        <i class="fa fa-user me-2"></i>Profile Information
+                                    </h5>
+                                </div>
+                                <div class="card-body text-center">
+                                    <!-- Profile Image -->
+                                    <div class="mb-3">
+                                        <img t-if="user.image_1920"
+                                            t-att-src="'data:image/png;base64,%s' % user.image_1920"
+                                            class="rounded-circle shadow"
+                                            alt="Profile Picture"
+                                            style="width: 120px; height: 120px; object-fit: cover;"
+                                        />
+                                    </div>
+                                    
+                                    <!-- User Details -->
+                                    <h4 class="fw-bold text-dark mb-1"><t t-esc="user.name"/></h4>
+                                    <p class="text-muted mb-2"><t t-esc="user.email"/></p>
+
+                                    <!-- Verified Badge -->
+                                    <span t-if="is_verified" class="badge bg-success px-3 py-2 mb-3">
+                                        <i class="fa fa-shield-alt me-1"></i>Verified Member
+                                    </span>
+                                    <span t-else="" class="badge bg-secondary px-3 py-2 mb-3">
+                                        <i class="fa fa-user me-1"></i>Regular Member
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Account Status Card -->
+                            <div class="card shadow-sm border-0 mb-4">
+                                <div class="card-header bg-white border-bottom">
+                                    <h6 class="mb-0 text-dark">
+                                        <i class="fa fa-info-circle me-2 text-primary"></i>Account Status
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <!-- Member Since -->
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <small class="text-muted">Member Since</small>
+                                            <span class="fw-bold"><t t-esc="user.create_date"/></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Account Type -->
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <small class="text-muted">Account Type</small>
+                                            <span class="badge bg-primary">
+                                                <t t-esc="'Portal User' if user.share else 'Internal User'"/>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Status -->
+                                    <div>
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <small class="text-muted">Status</small>
+                                            <span t-attf-class="badge #{'bg-success' if user.active else 'bg-danger'}">
+                                                <t t-esc="'Active' if user.active else 'Inactive'"/>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Main Content -->
+                        <div class="col-lg-8">
+                            <!-- Personal Information -->
+                            <div class="card shadow-sm border-0 mb-4">
+                                <div class="card-header bg-white border-bottom">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0 text-dark">
+                                            <i class="fa fa-user-edit me-2 text-primary"></i>Personal Information
+                                        </h5>
+                                    </div>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label text-muted small">Full Name</label>
+                                            <p class="fw-bold mb-0"><t t-esc="user.name"/></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label text-muted small">Email Address</label>
+                                            <p class="fw-bold mb-0"><t t-esc="user.email"/></p>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label text-muted small">Phone Number</label>
+                                            <p class="fw-bold mb-0"><t t-esc="user.phone"/></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Auction Activity -->
+                            <div class="card shadow-sm border-0 mb-4">
+                                <div class="card-header bg-white border-bottom">
+                                    <h5 class="mb-0 text-dark">
+                                        <i class="fa fa-chart-line me-2 text-primary"></i>Auction Activity
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-4">
+                                        <div class="col-md-6">
+                                            <div class="text-center p-3 bg-light rounded">
+                                                <i class="fa fa-gavel fa-2x text-primary mb-2"></i>
+                                                <h4 class="fw-bold text-dark"><t t-esc="bids_number"/></h4>
+                                                <p class="text-muted mb-0">Total Bids Placed</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="text-center p-3 bg-light rounded">
+                                                <i class="fa fa-trophy fa-2x text-warning mb-2"></i>
+                                                <h4 class="fw-bold text-dark"><t t-esc="won_bids_count"/></h4>
+                                                <p class="text-muted mb-0">Auctions Won</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="text-center p-3 bg-light rounded">
+                                                <i class="fa fa-dollar-sign fa-2x text-success mb-2"></i>
+                                                <h4 class="fw-bold text-dark"><t t-esc="total_amount"/></h4>
+                                                <p class="text-muted mb-0">Total Spent</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Odoo-Compatible Styles -->
+                <style>
+                    .card {
+                        border-radius: 6px;
+                    }
+                    .card-header {
+                        border-radius: 6px 6px 0 0;
+                    }
+                    .btn-primary {
+                        background-color: #017e84;
+                        border-color: #017e84;
+                    }
+                    .btn-primary:hover {
+                        background-color: #016065;
+                        border-color: #016065;
+                        transform: translateY(-1px);
+                        box-shadow: 0 4px 8px rgba(1, 126, 132, 0.2);
+                    }
+                    .btn-outline-primary {
+                        color: #017e84;
+                        border-color: #017e84;
+                    }
+                    .btn-outline-primary:hover {
+                        background-color: #017e84;
+                        border-color: #017e84;
+                    }
+                    .text-primary {
+                        color: #017e84 !important;
+                    }
+                    .bg-primary {
+                        background-color: #017e84 !important;
+                    }
+                    .badge.bg-primary {
+                        background-color: #017e84 !important;
+                    }
+                    .breadcrumb-item + .breadcrumb-item::before {
+                        color: #6c757d;
+                    }
+                    .breadcrumb-item.active {
+                        color: #495057;
+                    }
+                    .badge.bg-success {
+                        background-color: #28a745 !important;
+                    }
+                    .shadow-sm {
+                        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+                    }
+                    .bg-light {
+                        background-color: #f8f9fa !important;
+                    }
+                    .rounded-circle {
+                        border: 3px solid #fff;
+                    }
+                    @media (max-width: 991.98px) {
+                        .col-lg-4 {
+                            margin-bottom: 2rem;
+                        }
+                    }
+                </style>
+            </div>
+        </t>
+    </template>
+</odoo>

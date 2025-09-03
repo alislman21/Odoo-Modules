@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="email_request_notification" model="mail.template">
+        <field name="name">New Auction Request Notification</field>
+        <field name="model_id" ref="auction_system.model_auction_item_request"/>
+        <field name="subject">New Auction Request Submitted</field>
+        <field name="email_to">{{ object.request_maker.email }}</field>
+        <field name="body_html" type="html">
+            <div style="margin: 0px; padding: 0px;">
+                <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                    Hello <span style="font-weight: bold;" t-out="object.request_maker.name"/>, <br/>
+                    <br/>
+                    Thank you for submitting your auction request for: <strong><t t-out="object.name"/></strong>.
+                    <br/>
+                    <br/>
+                    Your request is currently under review. We will notify you once it has been approved or if we need additional information.
+                    <br/>
+                    <br/>
+                    Request Details:
+                    <br/>
+                    - Item: <t t-out="object.name"/>
+                    <br/>
+                    - Starting Price: $<t t-out="object.starting_price"/>
+                    <br/>
+                    - Status: <t t-out="object.req_status"/>
+                    <br/>
+                    <br/>
+                    You can view your request details here:
+                    <a t-attf-href="/requests/details/#{object.id}">View Request</a>
+                    <br/>
+                    <br/>
+                    Best regards,
+                    <br/>
+                    Auction Team
+                </p>
+            </div>
+        </field>
+        <field name="lang">en_US</field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+    <record id="email_manager_approval_needed" model="mail.template">
+        <field name="name">Auction Request Needs Approval</field>
+        <field name="model_id" ref="auction_system.model_auction_item_request"/>
+        <field name="subject">New Auction Request Awaiting Your Approval</field>
+        <field name="email_to">alislmanz111@gmail.com</field>
+        <field name="body_html" type="html">
+            <div style="margin: 0px; padding: 0px;">
+                <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                    Hello Manager, <br/>
+                    <br/>
+                    A new auction request has been submitted and is waiting for your approval.
+                    <br/>
+                    <br/>
+                    Request Details:
+                    <br/>
+                    - Submitted by: <span style="font-weight: bold;" t-out="object.request_maker.name"/>
+                    <br/>
+                    - Item Name: <strong><t t-out="object.name"/></strong>
+                    <br/>
+                    - Starting Price: $<t t-out="object.starting_price"/>
+                    <br/>
+                    - Category: <t t-out="object.categories"/>
+                    <br/>
+                    - Requested Start Date: <t t-out="object.req_auction_start"/>
+                    <br/>
+                    - Requested End Date: <t t-out="object.req_auction_end"/>
+                    <br/>
+                    <br/>
+                    Description:
+                    <br/>
+                    <t t-out="object.description"/>
+                    <br/>
+                    <br/>
+                    Please review and take action:
+                    <br/>
+                    <a t-attf-href="/requests/details/#{object.id}">View Request Details</a>
+                    <br/>
+                    <a t-attf-href="/requests/approve/#{object.id}">Approve Request</a> | 
+                    <a t-attf-href="/requests/reject/#{object.id}">Reject Request</a>
+                    <br/>
+                    <br/>
+                    Best regards,
+                    <br/>
+                    Auction System
+                </p>
+            </div>
+        </field>
+        <field name="lang">en_US</field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+
+    <record id="email_request_status_update" model="mail.template">
+        <field name="name">Auction Request Status Update</field>
+        <field name="model_id" ref="auction_system.model_auction_item_request"/>
+        <field name="subject">Update on Your Auction Request</field>
+        <field name="email_to">{{ object.request_maker.email }}</field>
+        <field name="body_html" type="html">
+            <div style="margin: 0px; padding: 0px;">
+                <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                    Hello <span style="font-weight: bold;" t-out="object.request_maker.name"/>, <br/>
+                    <br/>
+                    We have an update on your auction request for: <strong><t t-out="object.name"/></strong>.
+                    <br/>
+                    <br/>
+                    <span t-if="object.req_status == 'waiting'" style="color: #FFA500; font-weight: bold;">
+                        Status: Waiting for Approval
+                        <br/>
+                        <br/>
+                        Your request is currently under review. We will notify you once a decision has been made.
+                    </span>
+                    <span t-if="object.req_status == 'approved'" style="color: #28A745; font-weight: bold;">
+                        Status: Approved
+                        <br/>
+                        <br/>
+                        Congratulations! Your auction request has been approved and will be going live soon.
+                    </span>
+                    <span t-if="object.req_status == 'rejected'" style="color: #DC3545; font-weight: bold;">
+                        Status: Rejected
+                        <br/>
+                        <br/>
+                        Unfortunately, your request has been rejected. Please review the feedback and feel free to resubmit with modifications.
+                    </span>
+                    <br/>
+                    <br/>
+                    Request Details:
+                    <br/>
+                    - Item: <t t-out="object.name"/>
+                    <br/>
+                    - Starting Price: $<t t-out="object.starting_price"/>
+                    <br/>
+                    - Category: <t t-out="object.categories"/>
+                    <br/>
+                    - Current Status: <t t-out="object.req_status"/>
+                    <br/>
+                    <br/>
+                    You can view your request details here:
+                    <a t-attf-href="/requests/details/#{object.id}">View Request</a>
+                    <br/>
+                    <br/>
+                    <span t-if="object.req_status == 'rejected'">
+                        You can resubmit your request here:
+                        <a t-attf-href="/auction/request/resubmit/#{object.id}">Resubmit Request</a>
+                        <br/>
+                        <br/>
+                    </span>
+                    Best regards,
+                    <br/>
+                    Auction Team
+                </p>
+            </div>
+        </field>
+        <field name="lang">en_US</field>
+        <field name="auto_delete" eval="True"/>
+    </record>
+
+</odoo>

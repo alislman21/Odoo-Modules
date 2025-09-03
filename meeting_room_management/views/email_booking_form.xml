@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="email_booking_user" model="mail.template">
+            <field name="name">Booking Request</field>
+            <field name="model_id" ref="meeting_room_management.model_meeting_room_booking"/>
+            <field name="subject">Booking Request</field>
+            <field name="email_to">{{ object.room_id.manager_id.user_id.email}}</field> 
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                        Hello <span style="font-weight: bold;" t-out="object.room_id.manager_id.user_id.name"/>, <br/>
+                        <br/>
+                        This is the first mail for you.
+                        <br/>
+                        <br/>
+                        You can view the details of my booking request here:
+                        <a t-attf-href="/web#id=#{object.id}&amp;view_type=form&amp;model=meeting.room.booking">View Booking</a>
+                        <br/>
+                        <br/>
+                        Best regards,
+                        <br/>
+                        <t t-out="user.name"/>
+                    </p>
+                </div>
+            </field>
+            <field name="lang">en_US</field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+        <record id="email_booking_manager" model="mail.template">
+            <field name="name">Booking Response</field>
+            <field name="model_id" ref="meeting_room_management.model_meeting_room_booking"/>
+            <field name="subject">Booking Response</field>
+            <field name="email_to">{{ object.create_uid.email }}</field> 
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                        Hello <span style="font-weight: bold;" t-out="object.create_uid.name"/>, <br/>
+                        <br/>
+                        <P style="margin: 0px; padding: 0px; font-size: 13px;">
+                                Your booking request is <t t-out="object.status_booking_request"/>
+                        </P>
+                        <br />
+                        <br />
+                        <p>Best regards,</p>
+                        <t t-out="user.name"/>
+                    </p>
+                </div>
+            </field>
+            <field name="lang">en_US</field>
+            <field name="auto_delete" eval="True"/>
+        </record>
+
+    
+    <record id="email_employee_remnd" model="mail.template">
+    <field name="name">Attendance reminder</field>
+    <field name="model_id" ref="meeting_room_management.model_meeting_room_booking"/>
+    <field name="subject">Attendance reminder</field>
+    <field name="body_html" type="html">
+        <div style="margin: 0px; padding: 0px;">
+            <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                Hello, <br/>
+                <br/>
+                <P style="margin: 0px; padding: 0px; font-size: 13px;">
+                    This is a reminder for a meeting you are scheduled to attend.
+                    <br />
+                    **Meeting Details:**
+                    <br />
+                    Date: <t t-out="object.start_time"/>
+                    <br />
+                    Room: <t t-out="object.room_id.name"/>
+                    <br />
+                    Booked by: <t t-out="object.booked_by.name"/>
+                </P>
+                <br />
+                <br />
+                <p>Best regards,</p>
+                <t t-out="user.name"/>
+            </p>
+        </div>
+    </field>
+    <field name="lang">en_US</field>
+    <field name="auto_delete" eval="True"/>
+</record>
+    </data>
+</odoo>

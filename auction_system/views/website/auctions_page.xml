@@ -1,0 +1,358 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    
+    <!-- Main Auction Page Template -->
+    <template id="auction_page" name="Auction Page">
+        <t t-call="website.layout">
+         
+            <div id="wrap" class="oe_structure oe_empty bg-light min-vh-100">
+                <div class="container py-4">
+                    <!-- Breadcrumb -->
+                    <nav class="mb-4">
+                        <ol class="breadcrumb bg-white px-3 py-2 rounded shadow-sm">
+                            <li 
+                                class="breadcrumb-item" 
+                                style="background-color: #017e84;
+                                       padding: 0.5rem 1rem; 
+                                       border-radius: 8px;
+                                       margin: 5px;
+                            ">
+                                <a href="/requests/create" class="text-decoration-none" style="color: white;">
+                                    Create Auction
+                                </a>
+                            </li>
+                            <li 
+                                class="breadcrumb-item" 
+                                style="background-color: #017e84;
+                                       padding: 0.5rem 1rem; 
+                                       border-radius: 8px;
+                                       margin: 5px;
+                            ">
+                                <a href="/requests" class="text-decoration-none" style="color: white;">
+                                    My Requests
+                                </a>
+                            </li>
+                             <li 
+                                class="breadcrumb-item" 
+                                style="background-color: #017e84;
+                                       padding: 0.5rem 1rem; 
+                                       border-radius: 8px;
+                                       margin: 5px;
+                            ">
+                                <a href="/my-bids" class="text-decoration-none" style="color: white;">
+                                    My bids
+                                </a>
+                            </li>
+                            <li 
+                                class="breadcrumb-item" 
+                                style="background-color: #017e84;
+                                       padding: 0.5rem 1rem; 
+                                       border-radius: 8px;
+                                       margin: 5px;
+                            ">
+                                <a href="/my-profile" class="text-decoration-none" style="color: white;">
+                                    Profile
+                                </a>
+                            </li>
+                            <t t-if="request.env.user.has_group('auction_system.auction_system_manager')">
+                                 <li 
+                                class="breadcrumb-item" 
+                                style="background-color: red;
+                                       padding: 0.5rem 1rem; 
+                                       border-radius: 8px;
+                                       margin: 5px;
+                                ">
+                                <a href="/manage-requests" class="text-decoration-none" style="color: white;">
+                                    Manage Requests
+                                </a>
+                            </li>
+                            </t>
+                           
+                        </ol>
+                    </nav>
+
+                    <!-- Page Header -->
+                    <div class="card shadow-sm border-0 mb-4">
+                        <div class="card-body text-center py-5">
+                            <h1 class="display-5 fw-bold text-dark mb-3">
+                                <i class="fa fa-gavel me-3 text-primary"></i>Live Auctions
+                            </h1>
+                            <p class="lead text-muted mb-0">Discover amazing items up for auction</p>
+                        </div>
+                    </div>
+
+                    <!-- Search and Filter Section -->
+                    <div class="card shadow-sm border-0 mb-4">
+                        <div class="card-header bg-white border-bottom">
+                            <h5 class="mb-0">
+                                <i class="fa fa-search me-2 text-primary"></i>Search &amp; Filter
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                   <form method="get" action="/auctions" class="input-group">
+                                        <span class="input-group-text bg-light border-end-0">
+                                            <i class="fa fa-search text-muted"></i>
+                                        </span>
+                                        <input 
+                                            type="text" 
+                                            class="form-control border-start-0" 
+                                            placeholder="Search by name..." 
+                                            name="search"
+                                            id="auction_search"
+                                            t-att-value="search_query"
+                                        />
+                                        <button class="btn btn-primary" type="submit">Search</button>
+                                    </form>
+
+                                </div>
+                                <div class="col-md-4">
+                                    <form method="get" action="/auctions">
+                                        <select class="form-select" id="auction_filter" name="category" onchange="this.form.submit()">
+                                            <option value="" t-att-selected="'' == selected_category">All Categories</option>
+                                            <option value="electronics" t-att-selected="'electronics' == selected_category">Electronics</option>
+                                            <option value="art" t-att-selected="'art' == selected_category">Art &amp; Collectibles</option>
+                                            <option value="furniture" t-att-selected="'furniture' == selected_category">Furniture</option>
+                                        </select>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Auction Items Grid -->
+                    <div class="row g-4" id="auction_items">
+                        <!-- For loop to display all auctions -->
+                        <t t-foreach="auctions" t-as="auction">
+                            <div class="col-md-6 col-lg-4 auction-item">
+                                <div class="card h-100 shadow-sm border-0 auction-card">
+                                    <!-- Image with Status Badge -->
+                                    <div class="position-relative">
+                                        <img t-att-src="image_data_uri(auction.image)" 
+                                             class="card-img-top" 
+                                             alt="Item Image" 
+                                             style="height: 220px; object-fit: cover;"/>
+                                        <div class="position-absolute top-0 end-0 m-2">
+                                            <span class="badge bg-success px-2 py-1" t-if="auction.status == 'active'">
+                                                <i class="fa fa-circle text-white me-1" style="font-size: 6px;"></i>
+                                                Active
+                                            </span>
+                                            <span class="badge bg-danger px-2 py-1" t-if="auction.status == 'ended'">
+                                                <i class="fa fa-times text-white me-1"></i>
+                                                Ended
+                                            </span>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Card Content -->
+                                    <div class="card-body d-flex flex-column">
+                                        <h5 class="card-title text-dark fw-bold mb-2">
+                                            <t t-esc="auction.name"/>
+                                        </h5>
+                                        <p class="card-text text-muted mb-3 flex-grow-1" style="line-height: 1.5;">
+                                            <t t-esc="auction.description"/>
+                                        </p>
+                                        
+                                        <!-- Auction Info -->
+                                        <div class="mt-auto">
+                                            <div class="row g-2 mb-3">
+                                                <div class="col-6">
+                                                    <div class="text-center p-2 bg-light rounded">
+                                                        <small class="text-muted d-block">Highest Bid</small>
+                                                        <strong class="text-primary h6 mb-0">
+                                                            $<t t-esc="auction.current_price"/>
+                                                        </strong>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="text-center p-2 bg-light rounded">
+                                                        <small class="text-muted d-block">Ends In</small>
+                                                        <strong class="text-danger small">
+                                                            <t t-esc="auction.end_formatted"/>
+                                                        </strong>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Card Footer -->
+                                    <div class="card-footer bg-white border-top d-flex justify-content-between align-items-center">   
+                                        <!-- Active Auction Button -->
+                                        <t t-if="auction.status == 'active' and auction.auction_maker.id != request.env.user.id">
+                                            <a t-att-href="'/auction/details/%s' % auction.id" 
+                                               class="btn btn-primary flex-grow-1 me-2">
+                                                <i class="fa fa-gavel me-2"></i>Place Bid
+                                            </a>
+                                        </t>
+                                        
+                                        <!-- Ended Auction Button -->
+                                        <t t-if="auction.status == 'ended'">
+                                            <button class="btn btn-secondary flex-grow-1 me-2" disabled="disabled">
+                                                <i class="fa fa-times me-2"></i>Auction Ended
+                                            </button>
+                                        </t>
+                                        
+                                        <!-- Other Status Button (fallback) -->
+                                        <t t-if="auction.status not in ['active', 'ended']">
+                                            <a t-att-href="'/auction/details/%s' % auction.id" 
+                                               class="btn btn-outline-primary flex-grow-1 me-2">
+                                                <i class="fa fa-eye me-2"></i>View Details
+                                            </a>
+                                        </t>
+                                        
+                                        <div class="ms-2">
+                                            <i class="fa fa-users text-muted me-1"></i>
+                                            <small class="text-muted"><span t-esc="auction.number_of_bids"/></small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+
+                    <!-- No Results Message -->
+                    <t t-if="not auctions">
+                        <div class="card shadow-sm border-0 mt-5" id="no_results">
+                            <div class="card-body text-center py-5">
+                                <i class="fa fa-search fa-3x text-muted mb-3"></i>
+                                <h3 class="text-muted">No auctions found</h3>
+                                <p class="text-muted mb-4">Try adjusting your search criteria or check back later</p>
+                                <a href="#" class="btn btn-primary">
+                                    <i class="fa fa-refresh me-2"></i>Refresh Page
+                                </a>
+                            </div>
+                        </div>
+                    </t>
+                    
+                    <!-- Stats Section -->
+                    <div class="card shadow-sm border-0 mt-5">
+                        <div class="card-body">
+                            <div class="row text-center">
+                                <div class="col-md-3">
+                                    <div class="mb-2">
+                                        <i class="fa fa-gavel fa-2x text-primary mb-2"></i>
+                                        <h4 class="fw-bold text-dark"><span t-esc='active_auctions_number'></span></h4>
+                                        <small class="text-muted">Active Auctions</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-2">
+                                        <i class="fa fa-users fa-2x text-info mb-2"></i>
+                                        <h4 class="fw-bold text-dark"><span t-esc='bid_count'></span></h4>
+                                        <small class="text-muted">Registered Bidders</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-2">
+                                        <i class="fa fa-dollar-sign fa-2x text-success mb-2"></i>
+                                        <h4 class="fw-bold text-dark"><span t-esc='total_won_bids_value'></span></h4>
+                                        <small class="text-muted">Total Value</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="mb-2">
+                                        <i class="fa fa-clock fa-2x text-warning mb-2"></i>
+                                        <h4 class="fw-bold text-dark">24/7</h4>
+                                        <small class="text-muted">Live Bidding</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custom Odoo-Compatible Styles -->
+            <style>
+                .card {
+                    border-radius: 6px;
+                }
+                
+                .card-header {
+                    border-radius: 6px 6px 0 0;
+                }
+                
+                .btn-primary {
+                    background-color: #017e84;
+                    border-color: #017e84;
+                }
+                
+                .btn-primary:hover {
+                    background-color: #016065;
+                    border-color: #016065;
+                    transform: translateY(-1px);
+                    box-shadow: 0 4px 8px rgba(1, 126, 132, 0.2);
+                }
+                
+                .text-primary {
+                    color: #017e84 !important;
+                }
+                
+                .bg-primary {
+                    background-color: #017e84 !important;
+                }
+                
+                .auction-card {
+                    transition: all 0.3s ease;
+                }
+                
+                .auction-card:hover {
+                    transform: translateY(-3px);
+                    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1) !important;
+                }
+                
+                #auction_search:focus {
+                    border-color: #017e84;
+                    box-shadow: 0 0 0 0.2rem rgba(1, 126, 132, 0.25);
+                }
+                
+                .form-select:focus {
+                    border-color: #017e84;
+                    box-shadow: 0 0 0 0.2rem rgba(1, 126, 132, 0.25);
+                }
+                
+                .input-group-text {
+                    background-color: #f8f9fa;
+                    border-color: #dee2e6;
+                }
+                
+                .breadcrumb-item + .breadcrumb-item::before {
+                    color: #6c757d;
+                }
+                
+                .breadcrumb-item.active {
+                    color: #495057;
+                }
+                
+                .badge.bg-success {
+                    background-color: #28a745 !important;
+                }
+                
+                .badge.bg-danger {
+                    background-color: #dc3545 !important;
+                }
+                
+                .shadow-sm {
+                    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+                }
+                
+                .bg-light {
+                    background-color: #f8f9fa !important;
+                }
+                
+                @media (max-width: 768px) {
+                    .display-5 {
+                        font-size: 1.75rem;
+                    }
+                    
+                    .auction-card:hover {
+                        transform: none;
+                    }
+                }
+            </style>
+        </t>
+    </template>
+
+</odoo>

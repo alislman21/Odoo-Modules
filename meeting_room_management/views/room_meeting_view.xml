@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+   
+        <record id="view_meeting_room_kanban" model="ir.ui.view">
+            <field name="name">meeting.room.kanban</field>
+            <field name="model">meeting.room</field>
+            <field name="arch" type="xml">
+                <kanban string="Meeting Rooms" class="o_kanban_small_column">
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="o_kanban_card_header o_kanban_card_header_title">
+                                <!-- Large Image Section -->
+                                <div class="o_kanban_image_wrapper" style="text-align: center; margin-bottom: 10px;">
+                                    <field name="image" widget="image" 
+                                        options="{'size': [200, 150]}" 
+                                        style="max-width: 100%; height: 150px; object-fit: cover; border-radius: 8px;"/>
+                                </div>
+                                
+                                <!-- Information Section Below Image -->
+                                <div class="o_kanban_details" style="text-align: center;">
+                                    <!-- Room Name -->
+                                    <div class="o_kanban_record_title" style="margin-bottom: 8px;">
+                                        <strong><field name="name"/></strong>
+                                    </div>
+                                    
+                                    <!-- Capacity with Icon -->
+                                    <div class="o_kanban_record_subtitle" style="margin-bottom: 8px; color: #666;">
+                                        <i class="fa fa-users" style="margin-right: 5px;"></i>
+                                        <field name="capacity"/> persons
+                                    </div>
+
+                                    <!-- Status with Icon -->
+                                    <div class="o_kanban_record_subtitle" style="margin-bottom: 8px; color: #666;">
+                                        <i class="fa fa-info-circle" style="margin-right: 5px;"></i>
+                                        <field name="status"/>
+                                    </div>
+
+                                    <div>
+                                        <t t-if="record.status.raw_value == 'ready'">
+                                            <button 
+                                                name="on_book_now"
+                                                type="object"
+                                                class="btn btn-primary btn-sm o_kanban_button"
+                                                string="Book Now"
+                                                icon="fa-calendar-plus"
+                            
+                                            >
+                                                <i class="fa fa-calendar-plus" style="margin-right: 5px;"/>
+                                                Book Now
+                                            </button>
+                                        </t>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+
+        <!-- Meeting Room Form (To add new room) -->
+        <record id="view_meeting_room_form" model="ir.ui.view">
+            <field name="name">meeting.room.form</field>
+            <field name="model">meeting.room</field>
+            <field name="arch" type="xml">
+                <form string="Meeting Room">
+                
+                    <sheet>
+                        <group>
+                            <field name="name"/>
+                            <field name="room_code"/>
+                            <field name="capacity"/>
+                            <field name="manager_id"/>
+                            <field name="company_id"/>
+                            <field name="description"/>
+                            <field name="facilities" widget="many2many_tags" options="{'no_create': True}"/>
+                            <field name="status"/>
+                            <field name="image" widget="image" class="o_field_image"/>
+                        </group>
+                        <div name="button_box" position="inside">
+                            <button class="oe_stat_button"
+                                    icon="fa-calendar"
+                                    name="todays_booking"
+                                    type="object"
+                                > 
+                                <field name="booking_count" widget="statinfo" string="Today's Bookings"/>
+                            </button>
+                        </div>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        
+        <!-- Action -->
+        <record id="action_meeting_room" model="ir.actions.act_window">
+            <field name="name">Meeting Rooms</field>
+            <field name="res_model">meeting.room</field>
+            <field name="view_mode">kanban,form</field>
+            <field name="view_id" ref="view_meeting_room_kanban"/>
+        </record>
+
+        
+</odoo>

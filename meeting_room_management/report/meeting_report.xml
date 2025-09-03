@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+   <record id="action_report_meeting_room_booking" model="ir.actions.report">
+       <field name="name">Meeting Report</field>
+       <field name="model">meeting.room.booking</field>
+       <field name="report_type">qweb-pdf</field>
+       <field name="report_name">meeting_room_management.report_booking_report_details</field>
+       <field name="report_file">meeting_room_management.report_booking_report_details</field>
+       <field name="print_report_name">'Meeting Report - %s' % (object.booked_by.name)</field>
+       <field name="binding_model_id" ref="model_meeting_room_booking"/>
+       <field name="binding_type">report</field>
+   </record>
+</odoo>

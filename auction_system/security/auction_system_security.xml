@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="module_category_auction_system" model="ir.module.category">
+            <field name="name">Auction System</field>
+            <field name ="description">Manage auctions and bids.</field>   
+        </record>
+        <!-- User Group -->
+        <record id="auction_system_user" model="res.groups">
+            <field name="name">Auction User</field>
+            <field name="category_id" ref="base.module_category_hidden"/>
+        </record>
+
+    <!-- Manager Group -->
+        <record id="auction_system_manager" model="res.groups">
+            <field name="name">Auction Manager</field>
+            <field name="category_id" ref="base.module_category_hidden"/>
+            <field name="implied_ids" eval="[(4, ref('auction_system.auction_system_user'))]"/>
+        </record>
+    </data>
+    
+</odoo>

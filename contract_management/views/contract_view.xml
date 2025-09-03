@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_contract_form" model="ir.ui.view">
+        <field name="name">contract.management.contract.form</field>
+        <field name="model">contract.management.contract</field>
+        <field name="arch" type="xml">
+            <form string="Contract">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="customer_id"/>
+                        <field name="email"/>
+                        <field name="mobile"/>
+                        <field name="start_date"/>
+                        <field name="end_date"/>
+                        <field name="amount"/>
+                        <field name="currency_type" widget="radio" options="{'horizontal': true}"/>
+                        <field name="employee_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_contract_list" model="ir.ui.view">
+        <field name="name">contract.management.contract.list</field>
+        <field name="model">contract.management.contract</field>
+        <field name="arch" type="xml">
+            <list string="Contracts">
+                <field name="name"/>
+                <field name="customer_id"/>
+                <field name="email"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="amount"/>
+                <field name="currency_type"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_contract_usd" model="ir.actions.act_window">
+        <field name="name">Dollar Contracts</field>
+        <field name="res_model">contract.management.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('currency_type', '=', 'usd')]</field>
+    </record>
+
+    <record id="action_contract_ll" model="ir.actions.act_window">
+        <field name="name">Lebanese Lira Contracts</field>
+        <field name="res_model">contract.management.contract</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('currency_type', '=', 'll')]</field>
+    </record>
+
+    <record id="action_contract_management" model="ir.actions.act_window">
+        <field name="name">Contracts</field>
+        <field name="res_model">contract.management.contract</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem 
+        id="contract_management_root_menu" 
+        name="Contract Management" 
+    />
+
+    <menuitem 
+        id="contract_management_menu" 
+        name="Contracts" 
+        parent="contract_management_root_menu" 
+        action="action_contract_management" 
+    />
+
+    <!-- Dollar Contracts -->
+    <menuitem 
+        id="contract_management_menu_usd" 
+        name="Dollar Contracts" 
+        parent="contract_management_root_menu" 
+        action="action_contract_usd"    
+    />
+
+    <!-- Lebanese Lira Contracts -->
+    <menuitem 
+        id="contract_management_menu_ll" 
+        name="Lebanese Lira Contracts" 
+        parent="contract_management_root_menu" 
+        action="action_contract_ll"    
+    />
+
+
+</odoo>

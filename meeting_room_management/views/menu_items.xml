@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <menuitem 
+            id="menu_meeting_root"
+            name="Meeting Room Management"
+            sequence="10"
+        />
+
+        <menuitem 
+            id="menu_meeting_room"
+            name="Meeting Rooms"
+            parent="menu_meeting_root"
+            action="action_meeting_room"
+        />
+
+        <menuitem 
+            id="menu_meeting_room_booking"
+            name="Meeting Room Bookings"
+            parent="menu_meeting_root"
+            action="action_meeting_room_booking"
+        />
+        
+        <menuitem 
+            id="menu_meeting_room_facilities"
+            name="Meeting Room Facilities"
+            parent="menu_meeting_root"
+            action="action_meeting_room_facilities"
+            groups="meeting_room_management.group_meeting_room_manager"
+        />
+
+    
+    </data> 
+</odoo>

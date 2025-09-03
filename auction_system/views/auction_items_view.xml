@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    
+    <record id="action_bid_wizard" model="ir.actions.act_window">
+        <field name="name">Place Bid</field>
+        <field name="res_model">bid.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="view_id" ref="bid_wizard"/>
+
+    </record>
+c
+    
+   <record id="auction_item_kanban" model="ir.ui.view">
+        <field name="name">auction.item.kanban</field>
+        <field name="model">auction.item</field>
+        <field name="arch" type="xml">
+            <kanban string="Auction Items" class="o_kanban_small_column">
+                <!-- Ensure fields are loaded -->
+                <field name="status"/>
+                <field name="name"/>
+                <field name="current_price"/>
+                <field name="auction_start"/>
+                <field name="auction_end"/>
+                <field name="image"/>
+                <field name="time_remaining"/>
+
+
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="o_kanban_card o_kanban_card_header_title" style="padding: 10px; border-radius: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                            
+                            <!-- Image -->
+                            <div class="o_kanban_image_wrapper" style="text-align:center; margin-bottom:10px;">
+                                <field name="image" widget="image"
+                                    options="{'size':[200,150]}"
+                                    style="max-width:100%; height:150px; object-fit:cover; border-radius:8px;"/>
+                            </div>
+
+                            <!-- Info Section -->
+                            <div class="o_kanban_details" style="text-align:center;">
+                                
+                                <!-- Item Name -->
+                                <div class="o_kanban_record_title" style="margin-bottom:6px;">
+                                    <strong><field name="name"/></strong>
+                                </div>
+                                
+                                <!-- Current Price -->
+                                <div class="o_kanban_record_subtitle" 
+                                    style="margin-bottom:12px; 
+                                            border-radius: 10px;
+                                            background-color: #9d7ca9;
+                                            padding: 14px 0;
+                                            color: #fff;
+                                            font-size: 2rem;
+                                            font-weight: bold;
+                                            box-shadow: 0 2px 8px rgba(252,74,26,0.08); 
+                                            display: flex; 
+                                            flex-direction: column; 
+                                            align-items: center;">
+                                    <span style="font-size: 1.1rem; font-weight: 600; letter-spacing: 1px; margin-bottom: 4px;">
+                                         Highest Bid
+                                    </span>
+                                    <span style="display: flex; align-items: center;">
+                                    
+                                        <field name="current_price"/> $
+                                    </span>
+                                </div>
+
+                                <!-- Auction Start / End -->
+                                <div class="o_kanban_record_subtitle small" style="margin-bottom:4px; color:#666;">
+                                    <i class="fa fa-play" style="margin-right:5px;"/> 
+                                    <field name="auction_start"/>
+                                </div>
+                                <div class="o_kanban_record_subtitle small" style="margin-bottom:8px; color:#666;">
+                                    <i class="fa fa-flag-checkered" style="margin-right:5px;"/> 
+                                    <field name="auction_end"/>
+                                </div>
+
+                                <!-- Status Badge and Actions -->
+                                <div 
+                                style="margin-bottom:10px; 
+                                       padding: 0 8px; 
+                                       display: flex; 
+                                       flex-direction: column; 
+                                       justify-content: center; 
+                                       align-items: center;">
+
+                                    <!-- Active Status -->
+                                    <t t-if="record.status and record.status.raw_value == 'active'">
+                                        <span class="badge bg-success" 
+                                            style=" width: 80%; 
+                                                    display: block; 
+                                                    margin-bottom: 8px; 
+                                                    padding: 8px; 
+                                                    font-weight: bold; 
+                                                    color:white;"
+                                        >
+                                            Active
+                                        </span>
+                                        
+                                        <!-- Place Bid Button (only if Active) -->
+                                     <button
+                                            type="action"
+                                            name="%(action_bid_wizard)d"
+                                            context="{'default_auction_item_id': id}"
+                                            class="btn btn-primary btn-block fw-bold fs-5">
+                                            <i class="fa fa-gavel me-2"/> Place Bid
+                                        </button>
+
+                                        <t t-if="record.time_remaining.raw_value">
+                                            <span style="color: red;">
+                                                <i class="fa fa-clock" style="margin-right:5px; display: block"/> 
+                                                <t t-esc="record.time_remaining.value"/> hours left!
+                                            </span>
+                                        </t>
+
+                                    </t>
+
+                                    <!-- Ended Status -->
+                                    <t t-if="record.status and record.status.raw_value == 'ended'">
+                                        <span class="badge bg-danger" 
+                                            style="width: 100%; display: block; margin-bottom: 8px; padding: 8px; font-weight: bold; color:white;">
+                                            Ended
+                                        </span>
+                                    </t>
+
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="auction_item_list" model="ir.ui.view">
+        <field name="name">auction.item.form</field>
+        <field name="model">auction.item</field>
+        <field name="arch" type="xml"> 
+            <form string="Auction Item">
+                <sheet>
+                    <group>
+                        <field name='name'/>
+                        <field name='categories'/>
+                        <field name='description'/>
+                        <field name='starting_price'/>
+                        <field name='current_price'/>
+                        <field name='auction_start'/>
+                        <field name='auction_end'/>
+                        <field name='status'/>
+                        <field name='image'/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_auction_system" model="ir.actions.act_window">
+        <field name="name">Auction System</field>
+        <field name="res_model">auction.item</field>
+        <field name="view_mode">kanban,form</field>
+        <field name="view_id" ref="auction_item_kanban"/>
+    </record>
+    
+
+    <menuitem 
+        id="menu_auction_root" 
+        name="Auctions" 
+        sequence="10"/>
+    
+    <menuitem 
+        id="menu_auction_items" 
+        name="Auction Items" 
+        parent="menu_auction_root"
+        action="action_auction_system"
+        sequence="10"/>
+</odoo>
